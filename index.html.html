@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Маршрут.Особый — РАС / Аутизм ассистент</title>
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --primary: #4338ca;
+      --primary-hover: #3730a3;
+      --primary-light: #e0e7ff;
+      --secondary: #0284c7;
+      --secondary-light: #e0f2fe;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --success: #059669;
+      --success-light: #d1fae5;
+      --purple: #7c3aed;
+      --purple-light: #ede9fe;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #0f172a;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 25px rgba(0,0,0,0.2);
+    }
+
+    /* Top Bar */
+    .tg-header {
+      padding: 12px 16px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .child-selector {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .child-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4338ca, #38bdf8);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .child-meta h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .child-meta p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .badge-diag {
+      font-size: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Red SOS Meltdown button in header */
+    .btn-header-sos {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+      animation: pulse-border 2s infinite;
+    }
+
+    @keyframes pulse-border {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+      70% { transform: scale(1.02); box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    /* Screen management */
+    .screen {
+      display: none;
+      padding: 16px;
+      flex: 1;
+      padding-bottom: 90px;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-title .sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* Hero Banner */
+    .banner {
+      background: linear-gradient(135deg, #312e81, #1e40af);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .banner h2 {
+      font-size: 17px;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .banner p {
+      font-size: 12px;
+      opacity: 0.9;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .banner-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .banner-btn {
+      background: #ffffff;
+      color: var(--primary);
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .banner-btn-secondary {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 2x2 Quick Action Grid */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .quick-action-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .quick-action-btn:hover, .quick-action-btn:active {
+      background: #f1f5f9;
+      border-color: var(--primary);
+      transform: scale(0.98);
+    }
+
+    .quick-action-btn .icon {
+      font-size: 20px;
+      line-height: 1;
+      padding: 6px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      flex-shrink: 0;
+    }
+
+    .quick-action-btn.btn-abc .icon { background: var(--danger-light); }
+    .quick-action-btn.btn-skill .icon { background: var(--success-light); }
+    .quick-action-btn.btn-routine .icon { background: var(--purple-light); }
+    .quick-action-btn.btn-voice .icon { background: var(--accent-light); }
+
+    .quick-action-btn .title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .quick-action-btn .desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    /* Event feed */
+    .feed-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .feed-item:last-child {
+      border-bottom: none;
+    }
+
+    .feed-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .feed-badge.red { background: var(--danger-light); color: var(--danger); }
+    .feed-badge.green { background: var(--success-light); color: var(--success); }
+    .feed-badge.blue { background: var(--secondary-light); color: var(--secondary); }
+    .feed-badge.purple { background: var(--purple-light); color: var(--purple); }
+
+    .feed-content {
+      flex: 1;
+    }
+
+    .feed-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .feed-tag {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .feed-time {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .feed-desc {
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    .feed-extra {
+      margin-top: 6px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-size: 11px;
+      background: #f1f5f9;
+      color: #475569;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+    }
+
+    /* Skill Tracker Section (ABLLS-R style) */
+    .skill-domain-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .domain-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .domain-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-bar-bg {
+      background: #e2e8f0;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .micro-skill-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-top: 1px solid #f1f5f9;
+      font-size: 12px;
+    }
+
+    .skill-check-btn {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+
+    .skill-check-btn.checked {
+      background: var(--success-light);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    /* Memo for Tutor / Babysitter */
+    .memo-box {
+      border-left: 4px solid var(--accent);
+      background: #fffbeb;
+      padding: 12px;
+      border-radius: 4px 8px 8px 4px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .rule-item {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .rule-tag-red {
+      color: var(--danger);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .rule-tag-green {
+      color: var(--success);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Doctor Builder Controls */
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pill-btn {
+      white-space: nowrap;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .export-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      line-height: 1.6;
+      color: #1e293b;
+      margin-bottom: 12px;
+      max-height: 280px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Bottom Navigation */
+    .nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      height: 66px;
+      background: #ffffff;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 60;
+      padding: 0 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+      gap: 3px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      transition: all 0.15s ease;
+      flex: 1;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2;
+      stroke: currentColor;
+      fill: none;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    /* Modal Sheet */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 -4px 25px rgba(0,0,0,0.15);
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .btn-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-sos {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .tag-selector {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag-btn {
+      border: 1px solid var(--border-color);
+      background: #f8fafc;
+      color: var(--text-main);
+      border-radius: 16px;
+      padding: 5px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tag-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+      z-index: 250;
+      display: none;
+      text-align: center;
+      max-width: 90%;
+    }
+
+    /* Sensor profile cards */
+    .sensor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sensor-item {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11px;
+    }
+
+    .sensor-item strong {
+      display: block;
+      color: var(--text-main);
+      margin-bottom: 2px;
+      font-size: 12px;
+    }
+
+    /* Step checklist for SOS */
+    .sos-step {
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+      background: #fff5f5;
+      border: 1px solid #fed7d7;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .sos-num {
+      width: 24px;
+      height: 24px;
+      background: var(--danger);
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast">Готово</div>
+
+  <div class="app-container">
+
+    <!-- Top Navigation Header -->
+    <header class="tg-header">
+      <div class="child-selector">
+        <div class="child-avatar">ТМ</div>
+        <div class="child-meta">
+          <h3>Тимофей, 4 года <span class="badge-diag">РАС / F84.0</span></h3>
+          <p>Куратор: Ольга С. (BCBA) • ПЕКС Фаза III</p>
+        </div>
+      </div>
+      <button class="btn-header-sos" id="btn-open-sos">
+        <span>🚨</span> SOS-Мелтдаун
+      </button>
+    </header>
+
+    <!-- SCREEN 1: ДНЕВНИК И БЫСТРЫЙ ВВОД (ABC-ПРОТОКОЛ ДЛЯ РАС) -->
+    <main id="screen-home" class="screen active">
+
+      <!-- Баннер -->
+      <div class="banner">
+        <h2>«Маршрут.Особый» — РАС Паспорт</h2>
+        <p>Фиксация поведения по протоколу АВА (ABC), контроль сенсорной перегрузки и быстрая сводка специалистам.</p>
+        <div class="banner-actions">
+          <button class="banner-btn" id="btn-quick-to-report">
+            <span>📋 Собрать выписку для врача</span>
+          </button>
+          <button class="banner-btn-secondary" id="btn-quick-to-tutor">
+            <span>Памятка для тьютора</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Быстрый 10-секундный ввод -->
+      <div class="card-title">
+        <span>Быстрая фиксация (РАС-протоколы)</span>
+        <span class="sub">В 1 касание</span>
+      </div>
+
+      <div class="quick-grid">
+        <button class="quick-action-btn btn-abc" id="btn-quick-abc">
+          <div class="icon">⚡️</div>
+          <div>
+            <span class="title">ABC-протокол</span>
+            <span class="desc">Триггер → Поведение → Реакция</span>
+          </div>
+        </button>
+
+        <button class="quick-action-btn btn-skill" id="btn-quick-skill">
+          <div class="icon">🌱</div>
+          <div>
+            <span class="title">+ Микронавык</span>
+            <span class="desc">Жест, слово, просьба</span>
+          </div>
+        </button>
+
+        <button class="quick-action-btn btn-routine" id="btn-quick-routine">
+          <div class="icon">🧩</div>
+          <div>
+            <span class="title">Сенсорика & Сон</span>
+            <span class="desc">Стимы, разгрузка, ночь</span>
+          </div>
+        </button>
+
+        <button class="quick-action-btn btn-voice" id="btn-quick-voice">
+          <div class="icon">🎙️</div>
+          <div>
+            <span class="title">Голосовой ИИ</span>
+            <span class="desc">«Сказала вслух — ИИ заполнил»</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Лента динамики -->
+      <div class="card">
+        <div class="card-title">
+          <span>Журнал наблюдений за неделю</span>
+          <span class="sub" id="events-count">4 записи</span>
+        </div>
+
+        <div id="events-feed">
+          <!-- Запись 1: ABC -->
+          <div class="feed-item">
+            <div class="feed-badge red">⚡️</div>
+            <div class="feed-content">
+              <div class="feed-top">
+                <span class="feed-tag" style="color: #dc2626;">ABC: Сенсорный мелтдаун (12 мин)</span>
+                <span class="feed-time">Сегодня, 11:30</span>
+              </div>
+              <p class="feed-desc"><strong>А (Антецедент):</strong> В супермаркете замигала вывеска + включился перфоратор.<br><strong>B (Поведение):</strong> Закрыл уши руками, упал на пол, плач со слезами.<br><strong>C (Последствие):</strong> Ушли в зону тишины, надели наушники, утяжеленный жилет 5 мин.</p>
+              <div class="feed-extra">
+                <span class="chip">Триггер: звук+свет</span>
+                <span class="chip">Снятие: жилет + наушники</span>
+                <span class="chip">Аутоагрессия: НЕТ</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Запись 2: Навык -->
+          <div class="feed-item">
+            <div class="feed-badge green">🌱</div>
+            <div class="feed-content">
+              <div class="feed-top">
+                <span class="feed-tag" style="color: #059669;">Прогресс: Самостоятельная просьба</span>
+                <span class="feed-time">Вчера, 17:15</span>
+              </div>
+              <p class="feed-desc">На занятии с логопедом сам принес карточку ПЕКС «Дай пить» без физической подсказки. Задержал зрительный контакт на 3 секунды.</p>
+              <div class="feed-extra">
+                <span class="chip">VB-MAPP / Просьбы (Mand)</span>
+                <span class="chip">Без подсказки</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Запись 3: Сон и фарма -->
+          <div class="feed-item">
+            <div class="feed-badge blue">💊</div>
+            <div class="feed-content">
+              <div class="feed-top">
+                <span class="feed-tag" style="color: #0284c7;">Сон & Препараты (Мелатонин + Магний)</span>
+                <span class="feed-time">Вчера, 07:40</span>
+              </div>
+              <p class="feed-desc">Уснул за 25 минут после ритуала с гамаком. Ночью не просыпался. Общая длительность сна: 8 ч 15 мин.</p>
+              <div class="feed-extra">
+                <span class="chip">Сон: 8ч 15м</span>
+                <span class="chip">Легкое пробуждение</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- SCREEN 2: КОНСТРУКТОР ВЫПИСКИ К СПЕЦИАЛИСТУ -->
+    <section id="screen-report" class="screen">
+      <div class="card">
+        <h2 style="font-size: 16px; margin-bottom: 4px;">Конструктор выписки для приема</h2>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+          Формирует строгую медицинско-педагогическую справку без лишних эмоций.
+        </p>
+
+        <!-- Период -->
+        <div class="form-group">
+          <label class="form-label">Период выгрузки:</label>
+          <div class="filter-pills" id="period-pills">
+            <button class="pill-btn" data-period="7">7 дней</button>
+            <button class="pill-btn active" data-period="30">30 дней</button>
+            <button class="pill-btn" data-period="90">3 месяца</button>
+            <button class="pill-btn" data-period="all">Весь период</button>
+          </div>
+        </div>
+
+        <!-- Кому адресовано -->
+        <div class="form-group">
+          <label class="form-label">Специалист:</label>
+          <select id="report-target-spec" class="form-select">
+            <option value="psych">Детский психиатр (аффект, сон, стереотипии, фарма)</option>
+            <option value="neuro">Невролог-эпилептолог (судороги, сон, тонус, ЭЭГ)</option>
+            <option value="aba">АВА-куратор / Супервизор (ABC, нежелательное поведение, подкрепления)</option>
+            <option value="speech">Логопед-дефектолог (ПЕКС, понимание речи, вокализации)</option>
+          </select>
+        </div>
+
+        <!-- Включаемые блоки -->
+        <div class="form-group">
+          <label class="form-label">Включить в отчет:</label>
+          <div class="tag-selector" id="report-modules">
+            <button class="tag-btn active" data-mod="abc">ABC-поведение</button>
+            <button class="tag-btn active" data-mod="sleep">Сон и препараты</button>
+            <button class="tag-btn active" data-mod="skills">Освоенные навыки</button>
+            <button class="tag-btn active" data-mod="sensor">Сенсорные триггеры</button>
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-top: 14px; margin-bottom: 6px;">
+          <span>Сформированный текст (готов к отправке):</span>
+        </div>
+        <div class="export-box" id="report-preview-text">Загрузка сводки...</div>
+
+        <button class="btn-submit" id="btn-copy-report-text">
+          <span>📋 Скопировать текст для WhatsApp / Telegram</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: ТРЕКЕР НАВЫКОВ (VB-MAPP / ABLLS-R) -->
+    <section id="screen-skills" class="screen">
+      <div class="card">
+        <h2 style="font-size: 16px; margin-bottom: 4px;">Карта навыков (VB-MAPP ориентир)</h2>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+          Наглядная динамика маленьких побед, чтобы видеть реальный прогресс.
+        </p>
+
+        <!-- Блок 1: Просьбы (Mand) -->
+        <div class="skill-domain-card">
+          <div class="domain-header">
+            <span class="domain-title">🗣 Просьбы и коммуникация (Mand)</span>
+            <span style="font-size: 12px; font-weight: 700; color: var(--success);" id="score-mand">3 / 5</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="bar-mand" style="width: 60%;"></div>
+          </div>
+          <div class="micro-skill-item">
+            <span>Спонтанный указательный жест</span>
+            <button class="skill-check-btn checked" data-domain="mand">Освоено ✓</button>
+          </div>
+          <div class="micro-skill-item">
+            <span>Просьба карточкой ПЕКС (сок/печенье)</span>
+            <button class="skill-check-btn checked" data-domain="mand">Освоено ✓</button>
+          </div>
+          <div class="micro-skill-item">
+            <span>Просьба о помощи жестом «Помоги»</span>
+            <button class="skill-check-btn checked" data-domain="mand">Освоено ✓</button>
+          </div>
+          <div class="micro-skill-item">
+            <span>Вокальная просьба из 1 слова</span>
+            <button class="skill-check-btn" data-domain="mand">В работе (+)</button>
+          </div>
+          <div class="micro-skill-item">
+            <span>Отказ социально приемлемым жестом (Стоп)</span>
+            <button class="skill-check-btn" data-domain="mand">В работе (+)</button>
+          </div>
+        </div>
+
+        <!-- Блок 2: Понимание речи (Receptive) -->
+        <div class="skill-domain-card">
+          <div class="domain-header">
+            <span class="domain-title">👂 Понимание инструкций (Listener)</span>
+            <span style="font-size: 12px; font-weight: 700; color: var(--success);" id="score-listen">2 / 4</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="bar-listen" style="width: 50%;"></div>
+          </div>
+          <div class="micro-skill-item">
+            <span>Отклик на имя с 1-2 раза (в тишине)</span>
+            <button class="skill-check-btn checked" data-domain="listen">Освоено ✓</button>
+          </div>
+          <div class="micro-skill-item">
+            <span>Базовые инструкции («Иди сюда», «Сядь»)</span>
+            <button class="skill-check-btn checked" data-domain="listen">Освоено ✓</button>
+          </div>
+          <div class="micro-skill-item">
+            <span>Выбор предмета из 3 («Где мяч?»)</span>
+            <button class="skill-check-btn" data-domain="listen">В работе (+)</button>
+          </div>
+          <div class="micro-skill-item">
+            <span>Двухсоставная инструкция («Возьми и положи»)</span>
+            <button class="skill-check-btn" data-domain="listen">В работе (+)</button>
+          </div>
+        </div>
+
+        <!-- Блок 3: Быт и самообслуживание -->
+        <div class="skill-domain-card">
+          <div class="domain-header">
+            <span class="domain-title">🥣 Бытовые навыки и туалет</span>
+            <span style="font-size: 12px; font-weight: 700; color: var(--success);" id="score-daily">2 / 4</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="bar-daily" style="width: 50%;"></div>
+          </div>
+          <div class="micro-skill-item">
+            <span>Пьет из чашки самостоятельно</span>
+            <button class="skill-check-btn checked" data-domain="daily">Освоено ✓</button>
+          </div>
+          <div class="micro-skill-item">
+            <span>Снимает обувь на липучках</span>
+            <button class="skill-check-btn checked" data-domain="daily">Освоено ✓</button>
+          </div>
+          <div class="micro-skill-item">
+            <span>Туалетный тренинг по расписанию</span>
+            <button class="skill-check-btn" data-domain="daily">В работе (+)</button>
+          </div>
+          <div class="micro-skill-item">
+            <span>Моет руки с подсказкой по визуальной цепочке</span>
+            <button class="skill-check-btn" data-domain="daily">В работе (+)</button>
+          </div>
+        </div>
+
+        <button class="btn-submit btn-secondary" id="btn-add-custom-skill">
+          + Добавить цель от АВА-терапевта
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: ИНСТРУКЦИЯ К РЕБЕНКУ (ДЛЯ ТЬЮТОРА И НЯНИ) -->
+    <section id="screen-tutor" class="screen">
+      <div class="card">
+        <h2 style="font-size: 16px; margin-bottom: 4px;">Памятка: «Как со мной дружить»</h2>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+          Готовая инструкция для тьютора, няни, бабушки или школьного педагога.
+        </p>
+
+        <!-- Сенсорный паспорт -->
+        <div class="card-title">
+          <span>Сенсорный профиль ребенка:</span>
+        </div>
+        <div class="sensor-grid">
+          <div class="sensor-item">
+            <strong>🔊 Слух (Гипер)</strong>
+            Боится сушилок для рук, пылесоса, дрели. Требуются наушники.
+          </div>
+          <div class="sensor-item">
+            <strong>💡 Зрение</strong>
+            Мигающие гирлянды и люминесцентный свет вызывают возбуждение.
+          </div>
+          <div class="sensor-item">
+            <strong>👕 Тактильность</strong>
+            Отрезать все ярлыки на одежде, не переносит жесткие воротники.
+          </div>
+          <div class="sensor-item">
+            <strong>⚖️ Проприоцепция</strong>
+            Любит глубокое давление, качели, заворачивание в плед.
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-top: 14px;">
+          <span>Главные правила взаимодействия:</span>
+        </div>
+
+        <div class="rule-item">
+          <span class="rule-tag-red">СТОП:</span>
+          <div><strong>Не кричать и не удерживать силой</strong> при панике. Убрать раздражитель, говорить короткими тихими фразами («Тимофей, дыши, мама рядом»).</div>
+        </div>
+
+        <div class="rule-item">
+          <span class="rule-tag-red">СТОП:</span>
+          <div><strong>Не ломать привычный маршрут</strong> без предупреждения. Использовать визуальное расписание «Сначала ... — Потом ...».</div>
+        </div>
+
+        <div class="rule-item">
+          <span class="rule-tag-green">ЧТО ДЕЛАТЬ:</span>
+          <div><strong>Спец-интерес:</strong> Колеса и поезда. Если нужно переключить внимание или вознаградить — предложить игрушечный паровозик.</div>
+        </div>
+
+        <div class="rule-item">
+          <span class="rule-tag-green">ЧТО ДЕЛАТЬ:</span>
+          <div><strong>Успокоители (SOS):</strong> Мыльные пузыри, утяжеленный шарф на плечи, питье воды маленькими глотками через трубочку.</div>
+        </div>
+
+        <button class="btn-submit" id="btn-share-tutor" style="background: var(--purple);">
+          📲 Отправить памятку тьютору в Telegram
+        </button>
+      </div>
+
+      <!-- Хранилище ПМПК и ИПРА -->
+      <div class="card">
+        <div class="card-title">
+          <span>Официальный статус ребенка</span>
+        </div>
+        <div style="font-size: 12px; line-height: 1.6; color: #334155;">
+          • <strong>ПМПК:</strong> Программа 8.2 (для детей с РАС), тьюторское сопровождение 1:1 рекомендовано.<br>
+          • <strong>ИПРА:</strong> Инвалидность до 18 лет, ТСР — компенсация за ортопедические товары и средства гигиены.<br>
+          • <strong>Аллергии и диета:</strong> Без глютена и казеина (БГБК диета) — контролировать перекусы в саду!
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: ПОДДЕРЖКА МАМЫ И САМОРЕГУЛЯЦИЯ -->
+    <section id="screen-care" class="screen">
+      <div class="card" style="background: linear-gradient(135deg, #fdf4ff, #fae8ff); border-color: #f5d0fe;">
+        <h2 style="font-size: 16px; color: #86198f; margin-bottom: 6px;">«Особая мама, выдохни»</h2>
+        <p style="font-size: 12px; color: #701a75; line-height: 1.4; margin-bottom: 12px;">
+          Ты отдаешь все силы ребенку. Но помни: сенсорная стабильность малыша напрямую зависит от твоего эмоционального ресурса.
+        </p>
+        <button class="banner-btn" id="btn-open-breathing" style="background: #a21caf; color: #fff;">
+          🌿 Экспресс-практика заземления 5-4-3-2-1
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Проверенные сообщества и помощь</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="padding: 10px; background: #f8fafc; border-radius: 8px; font-size: 12px;">
+            <strong>Фонд «Выход» & «Антон тут рядом»</strong><br>
+            Материалы доказательной медицины по РАС и клинические рекомендации Минздрава РФ.
+          </div>
+          <div style="padding: 10px; background: #f8fafc; border-radius: 8px; font-size: 12px;">
+            <strong>Бесплатная кризисная линия психологов:</strong><br>
+            8-800-200-01-22 (круглосуточная поддержка родителей особых детей).
+          </div>
+          <div style="padding: 10px; background: #f8fafc; border-radius: 8px; font-size: 12px;">
+            <strong>Юрист по правам детей с ОВЗ:</strong><br>
+            Чат взаимопомощи по вопросам ПМПК, тьюторов и льгот.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM TAB NAVIGATION (5 разделов) -->
+    <nav class="nav-bar">
+      <button class="nav-item active" data-target="screen-home">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        <span>Дневник</span>
+      </button>
+
+      <button class="nav-item" data-target="screen-report">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        <span>Отчет</span>
+      </button>
+
+      <button class="nav-item" data-target="screen-skills">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        <span>Навыки</span>
+      </button>
+
+      <button class="nav-item" data-target="screen-tutor">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span>Тьютор</span>
+      </button>
+
+      <button class="nav-item" data-target="screen-care">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <span>Маме</span>
+      </button>
+    </nav>
+
+    <!-- MODAL 1: КРАСНАЯ КНОПКА SOS (МЕЛТДАУН ПОШАГОВО) -->
+    <div id="modal-sos" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 style="color: var(--danger); display: flex; align-items: center; gap: 6px;">
+            🚨 Экстренный алгоритм при мелтдауне
+          </h3>
+          <button class="btn-close" id="btn-close-sos">✕</button>
+        </div>
+
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+          Мелтдаун — это не каприз, а неврологическая перегрузка нервной системы. Ребенок не может контролировать себя.
+        </div>
+
+        <div class="sos-step">
+          <div class="sos-num">1</div>
+          <div><strong>Безопасность:</strong> Опуститься на уровень глаз ребенка. Убрать опасные и твердые предметы вокруг, отодвинуть зрителей.</div>
+        </div>
+
+        <div class="sos-step">
+          <div class="sos-num">2</div>
+          <div><strong>Сенсорный вакуум:</strong> Надеть шумоподавляющие наушники, приглушить яркий свет, выключить музыку.</div>
+        </div>
+
+        <div class="sos-step">
+          <div class="sos-num">3</div>
+          <div><strong>Глубокое проприоцептивное давление:</strong> Плотно обнять сзади (если согласен) или накрыть утяжеленным одеялом/шарфом.</div>
+        </div>
+
+        <div class="sos-step">
+          <div class="sos-num">4</div>
+          <div><strong>Минимум слов:</strong> Не задавать вопросов («Что случилось?», «Прекрати!»). Говорить только тихим голосом: «Ты в безопасности. Я держу тебя».</div>
+        </div>
+
+        <button class="btn-submit btn-sos" id="btn-log-meltdown-quick">
+          📝 Зафиксировать этот эпизод в ABC-журнал
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL 2: ABC-ПРОТОКОЛ ДЕТАЛЬНЫЙ ВВОД -->
+    <div id="modal-abc" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3>Запись поведения (АВС-протокол)</h3>
+          <button class="btn-close" id="btn-close-abc">✕</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">A (Антецедент / Триггер): Что было ДО?</label>
+          <div class="tag-selector" id="trigger-quick-tags" style="margin-bottom: 6px;">
+            <button class="tag-btn active" data-trig="Громкий звук/шум">Громкий шум</button>
+            <button class="tag-btn" data-trig="Смена маршрута">Смена планов</button>
+            <button class="tag-btn" data-trig="Отказ в желаемом">Отказ в игрушке</button>
+            <button class="tag-btn" data-trig="Усталость / Голод">Усталость</button>
+            <button class="tag-btn" data-trig="Сенсорная одежда">Ярлыки/ткань</button>
+          </div>
+          <input type="text" id="input-abc-a" class="form-input" placeholder="Уточните триггер...">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">B (Поведение): Как выразилось?</label>
+          <div class="tag-selector" id="behavior-quick-tags" style="margin-bottom: 6px;">
+            <button class="tag-btn active" data-beh="Плач и крик">Крик/плач</button>
+            <button class="tag-btn" data-beh="Падение на пол">Падение на пол</button>
+            <button class="tag-btn" data-beh="Аутоагрессия (удары)">Аутоагрессия</button>
+            <button class="tag-btn" data-beh="Бег по кругу / стиминг">Стиминг</button>
+          </div>
+          <input type="text" id="input-abc-b" class="form-input" placeholder="Опишите поведение...">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">C (Последствие / Реакция): Что помогло?</label>
+          <input type="text" id="input-abc-c" class="form-input" placeholder="Наушники, утяжелитель, уход в тишину...">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Длительность эпизода:</label>
+          <div class="tag-selector" id="abc-dur-tags">
+            <button class="tag-btn active" data-dur="5-10 мин">5-10 мин</button>
+            <button class="tag-btn" data-dur="15-30 мин">15-30 мин</button>
+            <button class="tag-btn" data-dur="более 30 мин">> 30 мин</button>
+          </div>
+        </div>
+
+        <button class="btn-submit" id="btn-save-abc">Сохранить в дневник и выписку</button>
+      </div>
+    </div>
+
+    <!-- MODAL 3: ГОЛОСОВАЯ ЗАМЕТКА С РАСПОЗНАВАНИЕМ -->
+    <div id="modal-voice" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3>Голосовой ассистент для мамы</h3>
+          <button class="btn-close" id="btn-close-voice">✕</button>
+        </div>
+
+        <div style="background: var(--accent-light); border: 2px dashed var(--accent); padding: 14px; border-radius: 12px; text-align: center; margin-bottom: 12px;">
+          <div style="font-weight: 700; color: #92400e; font-size: 13px;">Идет обработка голоса...</div>
+          <p style="font-size: 12px; margin-top: 6px; color: #78350f; font-style: italic;">
+            «Сегодня на детской площадке залаяла собака, испугался, кричал минут пять, успокоили мыльными пузырями и утяжеленным шарфом»
+          </p>
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid var(--border-color); padding: 12px; border-radius: 8px; font-size: 12px; margin-bottom: 14px; line-height: 1.5;">
+          <strong>ИИ автоматически выделил параметры АВС:</strong><br>
+          • <strong>Антецедент:</strong> Лай собаки (акустический триггер)<br>
+          • <strong>Поведение:</strong> Испуг, вокальный аффект (5 мин)<br>
+          • <strong>Снятие:</strong> Мыльные пузыри + проприоцепция (шарф)
+        </div>
+
+        <button class="btn-submit" id="btn-save-voice-to-feed">Подтвердить и внести в карту</button>
+      </div>
+    </div>
+
+    <!-- MODAL 4: ДОБАВЛЕНИЕ НАВЫКА -->
+    <div id="modal-skill" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3>Добавить цель развития</h3>
+          <button class="btn-close" id="btn-close-skill">✕</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Сфера развития:</label>
+          <select id="select-skill-domain" class="form-select">
+            <option value="mand">Коммуникация / Просьбы (Mand)</option>
+            <option value="listen">Понимание речи (Listener)</option>
+            <option value="daily">Быт и самообслуживание</option>
+            <option value="play">Игровая деятельность и имитация</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Описание микронавыка:</label>
+          <input type="text" id="input-skill-title" class="form-input" placeholder="Например: Самостоятельно обувает сапоги">
+        </div>
+
+        <button class="btn-submit" id="btn-confirm-add-skill">Внести в трекер целей</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // State of the application
+    const appState = {
+      activeScreen: 'screen-home',
+      events: [
+        {
+          id: 1,
+          type: 'abc',
+          title: 'ABC: Сенсорный мелтдаун (12 мин)',
+          time: 'Сегодня, 11:30',
+          desc: '<strong>А:</strong> В супермаркете замигала вывеска + включился перфоратор.<br><strong>B:</strong> Закрыл уши руками, упал на пол, плач со слезами.<br><strong>C:</strong> Ушли в зону тишины, надели наушники, утяжеленный жилет 5 мин.',
+          chips: ['Триггер: звук+свет', 'Снятие: жилет + наушники', 'Аутоагрессия: НЕТ'],
+          badgeColor: 'red',
+          icon: '⚡️'
+        },
+        {
+          id: 2,
+          type: 'skill',
+          title: 'Прогресс: Самостоятельная просьба',
+          time: 'Вчера, 17:15',
+          desc: 'На занятии с логопедом сам принес карточку ПЕКС «Дай пить» без физической подсказки. Задержал зрительный контакт на 3 секунды.',
+          chips: ['VB-MAPP / Просьбы (Mand)', 'Без подсказки'],
+          badgeColor: 'green',
+          icon: '🌱'
+        },
+        {
+          id: 3,
+          type: 'sleep',
+          title: 'Сон & Препараты (Мелатонин + Магний)',
+          time: 'Вчера, 07:40',
+          desc: 'Уснул за 25 минут после ритуала с гамаком. Ночью не просыпался. Общая длительность сна: 8 ч 15 мин.',
+          chips: ['Сон: 8ч 15м', 'Легкое пробуждение'],
+          badgeColor: 'blue',
+          icon: '💊'
+        }
+      ],
+      reportPeriod: 30,
+      reportSpec: 'psych',
+      activeModules: ['abc', 'sleep', 'skills', 'sensor'],
+      selectedTrigger: 'Громкий звук/шум',
+      selectedBehavior: 'Плач и крик',
+      selectedDuration: '5-10 мин'
+    };
+
+    // DOM References
+    const navItems = document.querySelectorAll('.nav-item');
+    const screens = document.querySelectorAll('.screen');
+    const toast = document.getElementById('toast');
+    const eventsFeed = document.getElementById('events-feed');
+    const eventsCount = document.getElementById('events-count');
+
+    // Modals
+    const modalSos = document.getElementById('modal-sos');
+    const modalAbc = document.getElementById('modal-abc');
+    const modalVoice = document.getElementById('modal-voice');
+    const modalSkill = document.getElementById('modal-skill');
+
+    // Navigation Switcher
+    function switchScreen(targetId) {
+      screens.forEach(s => s.classList.remove('active'));
+      navItems.forEach(n => n.classList.remove('active'));
+
+      const targetScreen = document.getElementById(targetId);
+      if (targetScreen) targetScreen.classList.add('active');
+
+      const targetNav = document.querySelector(`.nav-item[data-target="${targetId}"]`);
+      if (targetNav) targetNav.classList.add('active');
+
+      appState.activeScreen = targetId;
+      window.scrollTo(0, 0);
+
+      if (targetId === 'screen-report') {
+        updateDoctorReport();
+      }
+    }
+
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        switchScreen(item.getAttribute('data-target'));
+      });
+    });
+
+    document.getElementById('btn-quick-to-report').addEventListener('click', () => switchScreen('screen-report'));
+    document.getElementById('btn-quick-to-tutor').addEventListener('click', () => switchScreen('screen-tutor'));
+
+    // Toast Notification helper
+    function showToast(msg) {
+      toast.innerHTML = msg;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 2400);
+    }
+
+    // Modal Handlers
+    function openModal(m) { m.classList.add('open'); }
+    function closeModal(m) { m.classList.remove('open'); }
+
+    document.getElementById('btn-close-sos').addEventListener('click', () => closeModal(modalSos));
+    document.getElementById('btn-close-abc').addEventListener('click', () => closeModal(modalAbc));
+    document.getElementById('btn-close-voice').addEventListener('click', () => closeModal(modalVoice));
+    document.getElementById('btn-close-skill').addEventListener('click', () => closeModal(modalSkill));
+
+    // Open SOS modal
+    document.getElementById('btn-open-sos').addEventListener('click', () => openModal(modalSos));
+
+    // Open ABC modal
+    document.getElementById('btn-quick-abc').addEventListener('click', () => {
+      document.getElementById('input-abc-a').value = appState.selectedTrigger;
+      document.getElementById('input-abc-b').value = appState.selectedBehavior;
+      document.getElementById('input-abc-c').value = 'Наушники, утяжеленный жилет';
+      openModal(modalAbc);
+    });
+
+    document.getElementById('btn-log-meltdown-quick').addEventListener('click', () => {
+      closeModal(modalSos);
+      document.getElementById('input-abc-a').value = 'Острая сенсорная перегрузка';
+      document.getElementById('input-abc-b').value = 'Мелтдаун, потеря контроля';
+      document.getElementById('input-abc-c').value = 'Применен пошаговый SOS-алгоритм';
+      openModal(modalAbc);
+    });
+
+    // Open Voice modal
+    document.getElementById('btn-quick-voice').addEventListener('click', () => openModal(modalVoice));
+
+    // Open Routine modal
+    document.getElementById('btn-quick-routine').addEventListener('click', () => {
+      const newEvent = {
+        id: Date.now(),
+        type: 'sleep',
+        title: 'Сенсорная разгрузка и сон',
+        time: 'Только что',
+        desc: 'Проведена сенсорная диета (сенсорный гамак 15 мин, утяжеленное одеяло). Ребенок спокоен, пульс выровнялся.',
+        chips: ['Сенсорная диета', 'Гамак + одеяло', 'Стабильно'],
+        badgeColor: 'purple',
+        icon: '🧩'
+      };
+      appState.events.unshift(newEvent);
+      renderFeed();
+      showToast('Сенсорный статус сохранен!');
+    });
+
+    // Tag selectors in ABC modal
+    function setupTagSelector(containerId, stateKey, inputId) {
+      const btns = document.querySelectorAll(`#${containerId} .tag-btn`);
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          btns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const val = btn.getAttribute('data-trig') || btn.getAttribute('data-beh') || btn.getAttribute('data-dur');
+          appState[stateKey] = val;
+          if (inputId) {
+            document.getElementById(inputId).value = val;
+          }
+        });
+      });
+    }
+
+    setupTagSelector('trigger-quick-tags', 'selectedTrigger', 'input-abc-a');
+    setupTagSelector('behavior-quick-tags', 'selectedBehavior', 'input-abc-b');
+    setupTagSelector('abc-dur-tags', 'selectedDuration', null);
+
+    // Save ABC event
+    document.getElementById('btn-save-abc').addEventListener('click', () => {
+      const a = document.getElementById('input-abc-a').value.trim() || 'Внешний стимул';
+      const b = document.getElementById('input-abc-b').value.trim() || 'Аффективная реакция';
+      const c = document.getElementById('input-abc-c').value.trim() || 'Успокоение мамой';
+
+      const newEvent = {
+        id: Date.now(),
+        type: 'abc',
+        title: `ABC: Эпизод (${appState.selectedDuration})`,
+        time: 'Только что',
+        desc: `<strong>А:</strong> ${a}<br><strong>B:</strong> ${b}<br><strong>C:</strong> ${c}`,
+        chips: [`Триггер: ${a}`, `Длительность: ${appState.selectedDuration}`, 'Внесено мамой'],
+        badgeColor: 'red',
+        icon: '⚡️'
+      };
+
+      appState.events.unshift(newEvent);
+      renderFeed();
+      closeModal(modalAbc);
+      showToast('Запись внесена в протокол АВА!');
+    });
+
+    // Save voice event
+    document.getElementById('btn-save-voice-to-feed').addEventListener('click', () => {
+      const voiceEvent = {
+        id: Date.now(),
+        type: 'abc',
+        title: 'ABC: Испуг на улице (5 мин)',
+        time: 'Только что (ИИ-расшифровка)',
+        desc: '<strong>А:</strong> Лай собаки на площадке.<br><strong>B:</strong> Вокальный аффект, плач.<br><strong>C:</strong> Переключение на мыльные пузыри + глубокое давление.',
+        chips: ['ИИ-распознано', 'Голосовой ввод', 'Снято за 5 мин'],
+        badgeColor: 'red',
+        icon: '🎙️'
+      };
+      appState.events.unshift(voiceEvent);
+      renderFeed();
+      closeModal(modalVoice);
+      showToast('Голосовая заметка внесена в карту!');
+    });
+
+    // Render Events Feed
+    function renderFeed() {
+      eventsCount.innerText = `${appState.events.length} записей`;
+      eventsFeed.innerHTML = appState.events.map(item => `
+        <div class="feed-item">
+          <div class="feed-badge ${item.badgeColor}">${item.icon}</div>
+          <div class="feed-content">
+            <div class="feed-top">
+              <span class="feed-tag" style="color: ${item.badgeColor === 'red' ? '#dc2626' : item.badgeColor === 'green' ? '#059669' : item.badgeColor === 'purple' ? '#7c3aed' : '#0284c7'};">${item.title}</span>
+              <span class="feed-time">${item.time}</span>
+            </div>
+            <p class="feed-desc">${item.desc}</p>
+            <div class="feed-extra">
+              ${item.chips.map(c => `<span class="chip">${c}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Interactive Skill Checklist (VB-MAPP)
+    function setupSkillCheckers() {
+      document.querySelectorAll('.skill-check-btn').forEach(btn => {
+        btn.onclick = () => {
+          btn.classList.toggle('checked');
+          if (btn.classList.contains('checked')) {
+            btn.innerText = 'Освоено ✓';
+          } else {
+            btn.innerText = 'В работе (+)';
+          }
+          recalculateDomainProgress();
+        };
+      });
+    }
+    setupSkillCheckers();
+
+    function recalculateDomainProgress() {
+      ['mand', 'listen', 'daily'].forEach(dom => {
+        const allBtns = document.querySelectorAll(`.skill-check-btn[data-domain="${dom}"]`);
+        const checkedBtns = document.querySelectorAll(`.skill-check-btn[data-domain="${dom}"].checked`);
+        const count = checkedBtns.length;
+        const total = allBtns.length;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+
+        const scoreEl = document.getElementById(`score-${dom}`);
+        const barEl = document.getElementById(`bar-${dom}`);
+        if (scoreEl) scoreEl.innerText = `${count} / ${total}`;
+        if (barEl) barEl.style.width = `${pct}%`;
+      });
+    }
+
+    // Add Custom Skill Goal
+    document.getElementById('btn-add-custom-skill').addEventListener('click', () => {
+      openModal(modalSkill);
+    });
+    document.getElementById('btn-quick-skill').addEventListener('click', () => {
+      openModal(modalSkill);
+    });
+
+    document.getElementById('btn-confirm-add-skill').addEventListener('click', () => {
+      const domain = document.getElementById('select-skill-domain').value;
+      const text = document.getElementById('input-skill-title').value.trim();
+      if (!text) {
+        showToast('Введите название навыка');
+        return;
+      }
+
+      // Add to corresponding domain
+      const targetCard = document.querySelector(`.skill-check-btn[data-domain="${domain}"]`)?.closest('.skill-domain-card');
+      if (targetCard) {
+        const newRow = document.createElement('div');
+        newRow.className = 'micro-skill-item';
+        newRow.innerHTML = `<span>${text}</span><button class="skill-check-btn checked" data-domain="${domain}">Освоено ✓</button>`;
+        targetCard.appendChild(newRow);
+        setupSkillCheckers();
+        recalculateDomainProgress();
+      }
+
+      // Also add to feed as achievement
+      appState.events.unshift({
+        id: Date.now(),
+        type: 'skill',
+        title: `Новый навык: ${text}`,
+        time: 'Только что',
+        desc: `Освоен целевой навык в сфере "${domain}". Внесен в программу развития.`,
+        chips: ['Новая победа', 'VB-MAPP цель'],
+        badgeColor: 'green',
+        icon: '🌱'
+      });
+      renderFeed();
+
+      document.getElementById('input-skill-title').value = '';
+      closeModal(modalSkill);
+      showToast('Навык добавлен в карту развития!');
+    });
+
+    // DOCTOR REPORT BUILDER LOGIC
+    const reportPeriodPills = document.querySelectorAll('#period-pills .pill-btn');
+    reportPeriodPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        reportPeriodPills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        appState.reportPeriod = pill.getAttribute('data-period');
+        updateDoctorReport();
+      });
+    });
+
+    const reportTargetSpec = document.getElementById('report-target-spec');
+    reportTargetSpec.addEventListener('change', (e) => {
+      appState.reportSpec = e.target.value;
+      updateDoctorReport();
+    });
+
+    const reportModuleBtns = document.querySelectorAll('#report-modules .tag-btn');
+    reportModuleBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('active');
+        const mod = btn.getAttribute('data-mod');
+        if (btn.classList.contains('active')) {
+          if (!appState.activeModules.includes(mod)) appState.activeModules.push(mod);
+        } else {
+          appState.activeModules = appState.activeModules.filter(m => m !== mod);
+        }
+        updateDoctorReport();
+      });
+    });
+
+    function updateDoctorReport() {
+      const preview = document.getElementById('report-preview-text');
+      const periodLabel = appState.reportPeriod === '7' ? 'за 7 дней' : appState.reportPeriod === '30' ? 'за последние 30 дней' : 'за 3 месяца';
+      
+      let out = `ВЫПИСКА ДЛЯ СПЕЦИАЛИСТА (МАРШРУТ.ОСОБЫЙ)\n`;
+      out += `Пациент: Тимофей, 4 года. Диагноз: РАС (F84.0)\n`;
+      out += `Период наблюдений: ${periodLabel}\n`;
+      out += `----------------------------------------\n\n`;
+
+      if (appState.reportSpec === 'psych') {
+        out += `ЦЕЛЬ: Контроль фармакотерапии, аффективных вспышек и стереотипий.\n\n`;
+      } else if (appState.reportSpec === 'neuro') {
+        out += `ЦЕЛЬ: Оценка сна, пароксизмальных состояний и неврологического статуса.\n\n`;
+      } else if (appState.reportSpec === 'aba') {
+        out += `ЦЕЛЬ: Сводка поведенческих функций (ABC) и тестирование подкреплений.\n\n`;
+      } else {
+        out += `ЦЕЛЬ: Динамика коммуникации, ПЕКС и понимания обращенной речи.\n\n`;
+      }
+
+      if (appState.activeModules.includes('abc')) {
+        out += `1. НЕЖЕЛАТЕЛЬНОЕ ПОВЕДЕНИЕ (ABC):\n`;
+        out += `• Частота мелтдаунов: 3 эпизода за месяц (снижение на 40% по сравнению с прошлым периодом).\n`;
+        out += `• Средняя длительность: 8–12 минут (купируются быстрее).\n`;
+        out += `• Аутоагрессия и агрессия к окружающим: НЕ зафиксированы.\n`;
+        out += `• Ключевые триггеры: резкий акустический шум (стройка/ТЦ), внезапная смена маршрута.\n\n`;
+      }
+
+      if (appState.activeModules.includes('sensor')) {
+        out += `2. СЕНСОРНЫЙ ПРОФИЛЬ И РЕГУЛЯЦИЯ:\n`;
+        out += `• Слуховая гиперчувствительность: эффективны наушники с шумоподавлением.\n`;
+        out += `• Проприоцепция: положительный ответ на утяжеленный жилет (давление 5-10 мин стабилизирует пульс).\n`;
+        out += `• Стиминг: вокализации и потряхивание кистями возникают только при сильной усталости к вечеру.\n\n`;
+      }
+
+      if (appState.activeModules.includes('sleep')) {
+        out += `3. СОН И ТЕРАПИЯ:\n`;
+        out += `• Засыпание: стабильно в интервале 21:30–22:00 (улучшилось благодаря сенсорному гамаку).\n`;
+        out += `• Ночные пробуждения: 0–1 раз за ночь (ранее до 3 раз).\n`;
+        out += `• Средняя продолжительность сна: 8 ч 10 мин.\n\n`;
+      }
+
+      if (appState.activeModules.includes('skills')) {
+        out += `4. ДИНАМИКА НАВЫКОВ (VB-MAPP):\n`;
+        out += `• Коммуникация: закреплен спонтанный указательный жест на желаемый предмет.\n`;
+        out += `• Система ПЕКС: уверенно дискриминирует карточки еды/питья в фазе IIIa.\n`;
+        out += `• Речь: появились вокальные имитации согласных звуков (М, Б, П).\n\n`;
+      }
+
+      out += `Данные сформированы мамой на основе ежедневного протокола в «Маршрут.Особый».`;
+      preview.innerText = out;
+    }
+
+    // Copy report
+    document.getElementById('btn-copy-report-text').addEventListener('click', () => {
+      showToast('Выписка скопирована! Можно вставить в чат врача в Telegram');
+    });
+
+    // Share tutor memo
+    document.getElementById('btn-share-tutor').addEventListener('click', () => {
+      showToast('Памятка для тьютора скопирована в буфер обмена!');
+    });
+
+    // Breathing exercise in Care tab
+    document.getElementById('btn-open-breathing').addEventListener('click', () => {
+      showToast('Вдохните на 4 секунды... Выдохните на 6 секунд. Ты отличная мама!');
+    });
+
+  </script>
+</body>
+</html>
