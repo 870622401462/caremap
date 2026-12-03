@@ -982,7 +982,39 @@
           <span class="sub" id="events-count">4 записи</span>
         </div>
 
-        <div id="events-feed">
+       <!-- Форма новой записи -->
+<div class="new-event-card">
+  <h3>Новая запись</h3>
+ 
+  <div class="form-row">
+    <input type="date" id="event-date" placeholder="Дата">
+    <input type="time" id="event-time" placeholder="Время">
+  </div>
+
+  <label for="trigger-input">Триггер / Что спровоцировало:</label>
+  <div class="voice-input-group">
+    <textarea id="trigger-input" placeholder="Где были, что делали, что случилось до поведения..."></textarea>
+    <button id="voice-trigger-btn" aria-label="Голосовой ввод триггера">🎤</button>
+  </div>
+
+  <label for="behavior-input">Поведение ребёнка:</label>
+  <div class="voice-input-group">
+    <textarea id="behavior-input" placeholder="Что именно делал ребёнок"></textarea>
+    <button id="voice-behavior-btn" aria-label="Голосовой ввод поведения">🎤</button>
+  </div>
+
+  <label for="consequence-input">Последствия / Реакция взрослых:</label>
+  <div class="voice-input-group">
+    <textarea id="consequence-input" placeholder="Что сделали вы/другие, чем закончилось"></textarea>
+    <button id="voice-consequence-btn" aria-label="Голосовой ввод последствий">🎤</button>
+  </div>
+
+  <div class="form-actions">
+    <button id="save-event-btn" type="button">💾 Сохранить запись</button>
+    <div id="save-status" class="save-status"></div>
+  </div>
+</div> 
+<div id="events-feed">
           <!-- Запись 1: ABC -->
           <div class="feed-item">
             <div class="feed-badge red">⚡️</div>
