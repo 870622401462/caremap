@@ -896,8 +896,96 @@
       max-width: 90%;
     }
   </style>
-</head>
-<body>
+<style>
+.new-event-card {
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+  padding: 20px; margin-bottom: 24px; box-shadow: 0 2px 6px rgba(0,0,0,.05);
+}
+.new-event-card h3 { margin: 0 0 16px; font-size: 1.1rem; color: #1e3a8a; }
+.form-row { display: flex; gap: 12px; margin-bottom: 12px; }
+.form-row input { flex: 1; padding: 10px; border: 1px solid #dbeafe; border-radius: 8px; }
+.voice-input-group { position: relative; margin-bottom: 12px; }
+.voice-input-group textarea {
+  width: 100%; min-height: 80px; padding-right: 60px;
+  border: 1px solid #dbeafe; border-radius: 8px; resize: vertical;
+}
+.voice-input-group button {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 44px; background: #3b82f6; color: white;
+  border: none; border-radius: 9999px; cursor: pointer;
+}
+.voice-input-group button.recording { background: #ef4444; animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.7} }
+.save-status { font-size: 0.85rem; color: #6b7280; min-height: 1.2em; margin-top: 4px; }
+.form-actions { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+#save-event-btn {
+  padding: 10px 16px; background: #10b981; color: white; border: none;
+  border-radius: 8px; cursor: pointer; font-weight: 600;
+}
+</style> </head>
+<script>
+const dateInput = document.getElementById('event-date');
+const timeInput = document.getElementById('event-time');
+const triggerInput = document.getElementById('trigger-input');
+const behaviorInput = document.getElementById('behavior-input');
+const consequenceInput = document.getElementById('consequence-input');
+const saveBtn = document.getElementById('save-event-btn');
+const statusEl = document.getElementById('save-status');
+const eventsFeed = document.getElementById('events-feed');
+
+function createSpeech(btn, target) {
+  let recognition;
+  if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitRecognition;
+    recognition = new SpeechRecognition();
+    recognition.lang = 'ru-RU';
+    btn.onclick = () => {
+      statusEl.textContent = 'Говорите...';
+      btn.classList.add('recording');
+      recognition.start();
+    };
+    recognition.onresult = e => {
+      target.value += (target.value ? '\n' : '') + e.results[0][0].transcript;
+      target.focus();
+    };
+    recognition.onend = () => { btn.classList.remove('recording'); statusEl.textContent = ''; };
+    recognition.onerror = () => { statusEl.textContent = 'Ошибка'; btn.classList.remove('recording'); };
+  } else {
+    btn.disabled = true; btn.title='Голосовой ввод работает в Chrome/Edge';
+  }
+}
+createSpeech(document.getElementById('voice-trigger-btn'), triggerInput);
+createSpeech(document.getElementById('voice-behavior-btn'), behaviorInput);
+createSpeech(document.getElementById('voice-consequence-btn'), consequenceInput);
+
+function addToFeed() {
+  const d = dateInput.value || '—';
+  const t = timeInput.value || '';
+  const trig = triggerInput.value.trim();
+  const beh = behaviorInput.value.trim();
+  const cons = consequenceInput.value.trim();
+  if (!beh) { statusEl.textContent='Укажите поведение ребёнка'; return; }
+
+  const item = document.createElement('div');
+  item.className = 'feed-item';
+  item.innerHTML = `
+    <div class="feed-badge red">🎤</div>
+    <div class="feed-content">
+      <div class="feed-top">
+        <span class="feed-tag" style="color:#dc2626;">ABC</span>
+        <span class="feed-time">${d} ${t}</span>
+      </div>
+      <p class="feed-desc"><strong>Триггер:</strong> ${trig||'—'}</p>
+      <p class="feed-desc"><strong>Поведение:</strong> ${beh}</p>
+      ${cons ? `<p class="feed-desc"><strong>Реакция:</strong> ${cons}</p>` : ''}
+    </div>`;
+  eventsFeed.prepend(item);
+ 
+  [dateInput,timeInput,triggerInput,behaviorInput,consequenceInput].forEach(el=>el.value='');
+  statusEl.textContent='Сохранено ✓'; setTimeout(()=>statusEl.textContent='',2000);
+}
+saveBtn.onclick = addToFeed;
+</script> <body>
 
   <div id="toast" class="toast">Готово</div>
 
